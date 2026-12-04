@@ -7,7 +7,7 @@
 ![Model](https://img.shields.io/badge/bpm%2Fspring-Breakable%20Bonds-purple?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-Geometry%20Builder-yellow?style=for-the-badge)
 ![OVITO](https://img.shields.io/badge/OVITO-Visualization-green?style=for-the-badge)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.XXXXXXX-blue?style=for-the-badge)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24832748-blue?style=for-the-badge)](https://doi.org/10.5281/zenodo.24832748)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey?style=for-the-badge)](http://creativecommons.org/licenses/by-nc/4.0/)
 
 A coarse-grained **simulation of a notched, osteon-inspired lattice pulled in tension until it breaks**, using LAMMPS. The model is a 2D cross-section of cortical bone.
@@ -28,7 +28,8 @@ A coarse-grained **simulation of a notched, osteon-inspired lattice pulled in te
 
 The simulation also shows that the cement line decides the toughness. A weak cement line steers the crack but does not toughen the sample. A compliant cement line of matrix-like strength raises the work of fracture by up to 2.3×.
 
-<img width="1920" alt="osteon lattice notched tension" src="bone_osteon_tension.png" />
+<img width="1920" height="1080" alt="osteo strut crack" src="https://github.com/user-attachments/assets/ac6b0ae3-e2fe-429f-9975-f0cc7ba64bc0" />
+
 
 ---
 
@@ -509,14 +510,14 @@ If you use this code in your research, please cite:
                Deflection in an Osteon-Inspired Bone Lattice},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.XXXXXXX},
-  url       = {https://doi.org/10.5281/zenodo.XXXXXXX}
+  doi       = {10.5281/zenodo.24832748},
+  url       = {https://doi.org/10.5281/zenodo.24832748}
 }
 ```
 
 Plain text citation:
 
-> Mishra, A. (2026). *Coarse-Grained Simulation of Notched Tension and Crack Deflection in an Osteon-Inspired Bone Lattice* [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.XXXXXXX>
+> Mishra, A. (2026). *Coarse-Grained Simulation of Notched Tension and Crack Deflection in an Osteon-Inspired Bone Lattice* [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.24832748>
 
 Please also cite the BPM package:
 
