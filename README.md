@@ -28,7 +28,8 @@ A coarse-grained **simulation of a notched, osteon-inspired lattice pulled in te
 
 The simulation also shows that the cement line decides the toughness. A weak cement line steers the crack but does not toughen the sample. A compliant cement line of matrix-like strength raises the work of fracture by up to 2.3×.
 
-<img width="1920" height="1080" alt="osteo lattice" src="https://github.com/user-attachments/assets/895c43b9-b9fb-4a2d-81fd-3fda410aa45d" />
+<img width="1920" height="1080" alt="osteo strut crack" src="https://github.com/user-attachments/assets/c5423f58-e25e-4ae9-864f-1fcdef7b14cb" />
+
 
 
 ---
