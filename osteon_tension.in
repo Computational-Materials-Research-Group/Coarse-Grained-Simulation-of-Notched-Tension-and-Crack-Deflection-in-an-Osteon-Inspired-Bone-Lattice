@@ -1,0 +1,91 @@
+# Notched tension of an osteon-inspired lattice (2D, breakable springs, BPM package)
+# Run:  lmp -in osteon_tension.in -var data osteon.data -var tag weak -var k_c 30 -var ec_c 0.04
+# Bond types: 1 matrix, 2 osteon lamellae, 3 cement line
+
+# ---------------- defaults (override with -var) ----------------
+variable data  index osteon.data
+variable tag   index run
+variable k_m   index 100.0     # matrix stiffness
+variable ec_m  index 0.03      # matrix critical strain
+variable k_o   index 100.0     # osteon lamellae
+variable ec_o  index 0.03
+variable k_c   index 30.0      # cement line (soft)
+variable ec_c  index 0.04      # cement line critical strain
+variable gam   index 2.0       # bond damping
+variable vel   index 0.002     # speed of each grip (pulled apart at 2*vel)
+variable dmax  index 3.0       # stop when grips have opened by this much
+variable nout  index 2000      # dump interval (steps)
+
+units           lj
+dimension       2
+boundary        s s p
+atom_style      bond
+newton          on off
+special_bonds   lj 0 1 1 coul 1 1 1
+comm_modify     vel yes cutoff 3.0   # ghost cutoff > longest (stretched) bond, needed for MPI runs
+read_data       ${data}
+
+bond_style      bpm/spring store/local brk 100 id1 id2 time x/ref y/ref
+bond_coeff      1 ${k_m} ${ec_m} ${gam}
+bond_coeff      2 ${k_o} ${ec_o} ${gam}
+bond_coeff      3 ${k_c} ${ec_c} ${gam}
+
+# contact: purely repulsive, only between atoms that are not bonded
+pair_style      lj/cut 0.7857
+pair_coeff      * * 1.0 0.7 0.7857
+pair_modify     shift yes
+neighbor        0.3 bin
+neigh_modify    every 1 delay 0 check yes
+
+# (this LAMMPS version updates special lists for broken BPM bonds by itself)
+
+group           bot  type 4
+group           top  type 5
+group           grips union bot top
+group           mobile subtract all grips
+
+compute         nbt all count/type bond
+variable        nintact equal c_nbt[1]+c_nbt[2]+c_nbt[3]
+variable        ycm_t equal xcm(top,y)
+variable        ycm_b equal xcm(bot,y)
+variable        H0 equal ${ycm_t}-${ycm_b}
+variable        disp equal v_ycm_t-v_ycm_b-v_H0
+variable        F equal 0.5*(-f_ftop[2]+f_fbot[2])   # pulling force (mean of both grips)
+
+velocity        all set 0.0 0.0 0.0
+fix             nve all nve
+fix             e2d all enforce2d
+# no global drag: damping acts only on relative motion across bonds (bond gamma), so a free, separated half carries no force
+velocity        top set 0.0  ${vel} 0.0
+velocity        bot set 0.0 -${vel} 0.0
+fix             ftop top setforce 0.0 0.0 0.0
+fix             fbot bot setforce 0.0 0.0 0.0
+
+timestep        0.01
+thermo_style    custom step time v_disp v_F v_nintact c_nbt[1] c_nbt[2] c_nbt[3]
+thermo          500
+thermo_modify   norm no flush yes
+
+fix             out all print 200 "$(time:%.3f) $(v_disp:%.5f) $(v_F:%.5f) ${nintact} $(c_nbt[1]) $(c_nbt[2]) $(c_nbt[3])" &
+                file ${tag}_force.dat screen no title "# time disp force bonds_intact matrix osteon cement"
+
+compute         bl all property/local batom1 batom2 btype
+compute         nb all nbond/atom          # intact bonds per atom: crack faces show up as low values
+# per-atom stress: LAMMPS gives stress x area (2D); divide by the area per node
+# of the matrix lattice (sqrt(3)/2 for spacing 1) to get a stress
+variable        Aatom equal sqrt(3)/2
+compute         sa all stress/atom NULL
+variable        sxx atom c_sa[1]/v_Aatom     # LAMMPS stress/atom is already positive in tension
+variable        syy atom c_sa[2]/v_Aatom
+variable        sxy atom c_sa[4]/v_Aatom
+variable        svm atom sqrt(v_sxx*v_sxx-v_sxx*v_syy+v_syy*v_syy+3*v_sxy*v_sxy)   # von Mises (plane stress)
+dump            dA all custom ${nout} ${tag}.lammpstrj id mol type x y c_nb v_sxx v_syy v_sxy v_svm
+dump_modify     dA colname c_nb nbonds colname v_sxx sxx colname v_syy syy colname v_sxy sxy colname v_svm von_mises
+dump            dB all local ${nout} ${tag}_bonds.dump c_bl[1] c_bl[2] c_bl[3]
+dump_modify     dB colname 1 id1 colname 2 id2 colname 3 type
+dump            dC all local 100 ${tag}_broken.dump f_brk[1] f_brk[2] f_brk[3] f_brk[4] f_brk[5]
+dump_modify     dC colname 1 id1 colname 2 id2 colname 3 time colname 4 xref colname 5 yref
+
+variable        nsteps equal ceil(${dmax}/(2*${vel})/dt)
+run             ${nsteps}
+write_data      ${tag}_final.data
