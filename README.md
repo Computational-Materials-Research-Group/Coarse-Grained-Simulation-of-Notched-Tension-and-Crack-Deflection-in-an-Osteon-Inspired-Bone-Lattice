@@ -1,0 +1,1 @@
+# Coarse-Grained-Simulation-of-Notched-Tension-and-Crack-Deflection-in-an-Osteon-Inspired-Bone-Lattice
